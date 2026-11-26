@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const navLinks = [
@@ -13,21 +13,23 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState('home')
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
-  const [lastScrollY, setLastScrollY] = useState(0)
   const [hasScrolled, setHasScrolled] = useState(false)
+  const lastScrollYRef = useRef(0)
+  const rafIdRef = useRef(0)
 
-  const handleScroll = useCallback(() => {
+  const updateScrollState = useCallback(() => {
+    rafIdRef.current = 0
     const currentScrollY = window.scrollY
 
     setHasScrolled(currentScrollY > 50)
 
-    if (currentScrollY > lastScrollY && currentScrollY > 100) {
+    if (currentScrollY > lastScrollYRef.current && currentScrollY > 100) {
       setIsVisible(false)
     } else {
       setIsVisible(true)
     }
 
-    setLastScrollY(currentScrollY)
+    lastScrollYRef.current = currentScrollY
 
     // Determine active section
     const sections = navLinks.map((link) => link.href.slice(1))
@@ -41,12 +43,24 @@ export default function Navbar() {
         }
       }
     }
-  }, [lastScrollY])
+  }, [])
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [handleScroll])
+    const onScroll = () => {
+      if (!rafIdRef.current) {
+        rafIdRef.current = requestAnimationFrame(updateScrollState)
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (rafIdRef.current) {
+        cancelAnimationFrame(rafIdRef.current)
+        rafIdRef.current = 0
+      }
+    }
+  }, [updateScrollState])
 
   useEffect(() => {
     if (isMenuOpen) {

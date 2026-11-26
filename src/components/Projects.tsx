@@ -172,7 +172,10 @@ function ComputerVisionPreview({ reducedMotion }: { reducedMotion: boolean | nul
             [78, 58],
             [88, 45],
           ].map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r="2.5" fill="#ef4444" filter="drop-shadow(0 0 4px #ff0000)" />
+            <g key={i}>
+              <circle cx={cx} cy={cy} r="5" fill="#ef4444" opacity="0.28" />
+              <circle cx={cx} cy={cy} r="2.5" fill="#ef4444" />
+            </g>
           ))}
         </svg>
 
@@ -267,9 +270,7 @@ function ProjectCard({
         <div
           className="absolute inset-0 rounded-3xl transition-all duration-500"
           style={{
-            background: 'linear-gradient(145deg, rgba(22, 5, 5, 0.86) 0%, rgba(9, 2, 2, 0.96) 100%)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
+            background: 'linear-gradient(145deg, rgba(22, 5, 5, 0.93) 0%, rgba(9, 2, 2, 0.98) 100%)',
             border: isHovered ? '1px solid rgba(239, 68, 68, 0.65)' : '1px solid rgba(220, 38, 38, 0.24)',
             boxShadow: isHovered
               ? '0 25px 65px rgba(0, 0, 0, 0.85), 0 0 48px rgba(220, 38, 38, 0.35), inset 0 1px 0 rgba(255,255,255,0.12)'

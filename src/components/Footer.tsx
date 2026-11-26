@@ -9,9 +9,7 @@ export default function Footer() {
     <footer
       className="relative pt-12 pb-8 px-6 md:px-12"
       style={{
-        background: 'rgba(5, 5, 5, 0.8)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
+        background: 'rgba(5, 5, 5, 0.94)',
       }}
     >
       {/* Red gradient top border */}

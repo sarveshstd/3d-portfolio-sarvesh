@@ -96,16 +96,19 @@ function PythonIcon({ className = 'w-11 h-11' }: { className?: string }) {
           <stop offset="0%" stopColor="#dc2626" />
           <stop offset="100%" stopColor="#7f1d1d" />
         </linearGradient>
+        <radialGradient id="pyAura" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ef4444" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
+        </radialGradient>
       </defs>
+      <circle cx="64" cy="64" r="56" fill="url(#pyAura)" />
       <path
         d="M63.5 12C36.8 12 38.5 23.6 38.5 23.6L38.6 35.6H64.2V39.2H28.4C14.7 39.2 3.5 49.3 3.5 66.8C3.5 84.3 14.8 84.7 14.8 84.7H25.3V70.8C25.3 55.4 38.3 54.3 38.3 54.3H63.9C76.9 54.3 77.2 43.1 77.2 43.1V23.7C77.2 23.7 78.4 12 63.5 12ZM48.6 20.3C52.2 20.3 55.1 23.2 55.1 26.8C55.1 30.4 52.2 33.3 48.6 33.3C45 33.3 42.1 30.4 42.1 26.8C42.1 23.2 45 20.3 48.6 20.3Z"
         fill="url(#pyRed1)"
-        filter="drop-shadow(0 0 8px rgba(239, 68, 68, 0.5))"
       />
       <path
         d="M64.5 116C91.2 116 89.5 104.4 89.5 104.4L89.4 92.4H63.8V88.8H99.6C113.3 88.8 124.5 78.7 124.5 61.2C124.5 43.7 113.2 43.3 113.2 43.3H102.7V57.2C102.7 72.6 89.7 73.7 89.7 73.7H64.1C51.1 73.7 50.8 84.9 50.8 84.9V104.3C50.8 104.3 49.6 116 64.5 116ZM79.4 107.7C75.8 107.7 72.9 104.8 72.9 101.2C72.9 97.6 75.8 94.7 79.4 94.7C83 94.7 85.9 97.6 85.9 101.2C85.9 104.8 83 107.7 79.4 107.7Z"
         fill="url(#pyRed2)"
-        filter="drop-shadow(0 0 8px rgba(220, 38, 38, 0.4))"
       />
     </svg>
   )
@@ -127,9 +130,12 @@ function SqlIcon({ className = 'w-11 h-11' }: { className?: string }) {
       <ellipse cx="32" cy="32" rx="24" ry="8" stroke="url(#sqlGlow)" strokeWidth="1.5" strokeDasharray="3 3" />
       <path d="M8 32v16c0 4.4 10.7 8 24 8s24-3.6 24-8V32" stroke="url(#sqlGlow)" strokeWidth="3" fill="none" />
       <ellipse cx="32" cy="48" rx="24" ry="8" fill="url(#sqlGlow)" opacity="0.3" />
-      <circle cx="32" cy="24" r="2.5" fill="#ef4444" filter="drop-shadow(0 0 6px #ff0000)" />
-      <circle cx="44" cy="40" r="2" fill="#f87171" filter="drop-shadow(0 0 4px #ff0000)" />
-      <circle cx="20" cy="40" r="2" fill="#dc2626" filter="drop-shadow(0 0 4px #ff0000)" />
+      <circle cx="32" cy="24" r="5.5" fill="#ef4444" opacity="0.28" />
+      <circle cx="32" cy="24" r="2.5" fill="#ef4444" />
+      <circle cx="44" cy="40" r="4.5" fill="#f87171" opacity="0.26" />
+      <circle cx="44" cy="40" r="2" fill="#f87171" />
+      <circle cx="20" cy="40" r="4.5" fill="#dc2626" opacity="0.26" />
+      <circle cx="20" cy="40" r="2" fill="#dc2626" />
     </svg>
   )
 }
@@ -146,7 +152,8 @@ function AiIcon({ className = 'w-11 h-11' }: { className?: string }) {
       </defs>
       <circle cx="32" cy="32" r="24" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.5" />
       <circle cx="32" cy="32" r="14" stroke="#ef4444" strokeWidth="2" opacity="0.7" />
-      <circle cx="32" cy="32" r="6" fill="url(#aiGlow)" filter="drop-shadow(0 0 8px #ef4444)" />
+      <circle cx="32" cy="32" r="11" fill="#ef4444" opacity="0.25" />
+      <circle cx="32" cy="32" r="6" fill="url(#aiGlow)" />
       {[
         [32, 10],
         [50, 20],
@@ -157,7 +164,8 @@ function AiIcon({ className = 'w-11 h-11' }: { className?: string }) {
       ].map(([x, y], i) => (
         <g key={i}>
           <line x1="32" y1="32" x2={x} y2={y} stroke="#ef4444" strokeWidth="1.5" opacity="0.6" />
-          <circle cx={x} cy={y} r="3" fill="#ffffff" stroke="#ef4444" strokeWidth="1.5" filter="drop-shadow(0 0 4px #ff0000)" />
+          <circle cx={x} cy={y} r="5.5" fill="#ef4444" opacity="0.26" />
+          <circle cx={x} cy={y} r="3" fill="#ffffff" stroke="#ef4444" strokeWidth="1.5" />
         </g>
       ))}
     </svg>

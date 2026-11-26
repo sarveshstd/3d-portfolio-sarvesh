@@ -115,9 +115,7 @@ export default function Contact() {
   const getInputStyle = (field: keyof FormData): React.CSSProperties => {
     const isFocused = focusedField === field
     return {
-      background: isFocused ? 'rgba(28, 6, 6, 0.72)' : 'rgba(15, 4, 4, 0.58)',
-      backdropFilter: 'blur(12px)',
-      WebkitBackdropFilter: 'blur(12px)',
+      background: isFocused ? 'rgba(28, 6, 6, 0.85)' : 'rgba(15, 4, 4, 0.78)',
       border: isFocused
         ? '1px solid rgba(239, 68, 68, 0.75)'
         : '1px solid rgba(220, 38, 38, 0.2)',
@@ -188,9 +186,7 @@ export default function Contact() {
               {...infoTilt.handlers}
               className="rounded-3xl p-6 sm:p-8 relative overflow-hidden will-change-transform"
               style={{
-                background: 'linear-gradient(145deg, rgba(22, 5, 5, 0.82) 0%, rgba(9, 2, 2, 0.94) 100%)',
-                backdropFilter: 'blur(24px)',
-                WebkitBackdropFilter: 'blur(24px)',
+                background: 'linear-gradient(145deg, rgba(22, 5, 5, 0.92) 0%, rgba(9, 2, 2, 0.98) 100%)',
                 border: '1px solid rgba(220, 38, 38, 0.25)',
                 boxShadow: '0 16px 45px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
                 transformStyle: 'preserve-3d',
@@ -357,9 +353,7 @@ export default function Contact() {
               {...formTilt.handlers}
               className="relative h-full rounded-3xl p-6 sm:p-8 md:p-10 overflow-hidden will-change-transform"
               style={{
-                background: 'linear-gradient(145deg, rgba(22, 5, 5, 0.85) 0%, rgba(8, 2, 2, 0.96) 100%)',
-                backdropFilter: 'blur(26px)',
-                WebkitBackdropFilter: 'blur(26px)',
+                background: 'linear-gradient(145deg, rgba(22, 5, 5, 0.93) 0%, rgba(8, 2, 2, 0.98) 100%)',
                 border: '1px solid rgba(220, 38, 38, 0.28)',
                 boxShadow: '0 20px 55px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
                 transformStyle: 'preserve-3d',

@@ -289,7 +289,7 @@ export default function LoadingScreen({ isLoading, onComplete }: LoadingScreenPr
     let lastReported = -1
 
     const img = new Image()
-    img.src = '/portrait.jpg'
+    img.src = '/portrait.webp'
     img.onload = () => {
       targetProgress = Math.max(targetProgress, 65)
     }

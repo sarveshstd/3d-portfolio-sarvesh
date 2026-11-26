@@ -76,6 +76,7 @@ export default function CyberRunner() {
   const trickLabelRef = useRef<string | null>(null)
   const platformsRef = useRef<Platform[]>([])
   const particlesRef = useRef<FxParticle[]>([])
+  const canvasDirtyRef = useRef(false)
   const isPromptPausedRef = useRef(false)
 
   const physRef = useRef({
@@ -282,7 +283,18 @@ export default function CyberRunner() {
       }
     }, 350)
 
-    const scanInterval = setInterval(scanPlatforms, 480)
+    let mutationTimer = 0
+    const mainEl = document.querySelector('main')
+    const mutationObserver =
+      mainEl && typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => {
+            clearTimeout(mutationTimer)
+            mutationTimer = window.setTimeout(scanPlatforms, 200)
+          })
+        : null
+    if (mutationObserver && mainEl) {
+      mutationObserver.observe(mainEl, { childList: true, subtree: true })
+    }
 
     let lastScrollY = window.scrollY
     let scrollEndTimer = 0
@@ -663,43 +675,63 @@ export default function CyberRunner() {
         flameRef.current.style.transform = `scaleY(${flicker.toFixed(2)})`
       }
 
-      // ── Particle FX Canvas ──
-      const canvas = canvasRef.current
-      const ctx = canvas?.getContext('2d')
-      if (canvas && ctx) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height)
-        const arr = particlesRef.current
-        for (let i = arr.length - 1; i >= 0; i--) {
-          const pt = arr[i]
-          pt.life += dt
-          if (pt.life >= pt.maxLife) {
-            arr.splice(i, 1)
-            continue
-          }
-          const t = pt.life / pt.maxLife
-          if (pt.kind === 'ring') {
-            ctx.beginPath()
-            ctx.ellipse(pt.x, pt.y, pt.size + t * 28, (pt.size + t * 28) * 0.35, 0, 0, Math.PI * 2)
-            ctx.strokeStyle = pt.color
-            ctx.lineWidth = 2 * (1 - t)
-            ctx.globalAlpha = 1 - t
-            ctx.stroke()
+      // ── Particle FX Canvas (only clear/draw when particles are active or final clear needed) ──
+      const arr = particlesRef.current
+      if (arr.length > 0 || canvasDirtyRef.current) {
+        const canvas = canvasRef.current
+        const ctx = canvas?.getContext('2d')
+        if (canvas && ctx) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          if (arr.length === 0) {
+            canvasDirtyRef.current = false
           } else {
-            pt.x += pt.vx * dt
-            pt.y += pt.vy * dt
-            pt.vy += 320 * dt
-            ctx.beginPath()
-            ctx.arc(pt.x, pt.y, pt.size * (1 - t * 0.5), 0, Math.PI * 2)
-            ctx.fillStyle = pt.color
-            ctx.globalAlpha = 1 - t
-            ctx.fill()
+            canvasDirtyRef.current = true
+            for (let i = arr.length - 1; i >= 0; i--) {
+              const pt = arr[i]
+              pt.life += dt
+              if (pt.life >= pt.maxLife) {
+                arr.splice(i, 1)
+                continue
+              }
+              const t = pt.life / pt.maxLife
+              if (pt.kind === 'ring') {
+                ctx.beginPath()
+                ctx.ellipse(pt.x, pt.y, pt.size + t * 28, (pt.size + t * 28) * 0.35, 0, 0, Math.PI * 2)
+                ctx.strokeStyle = pt.color
+                ctx.lineWidth = 2 * (1 - t)
+                ctx.globalAlpha = 1 - t
+                ctx.stroke()
+              } else {
+                pt.x += pt.vx * dt
+                pt.y += pt.vy * dt
+                pt.vy += 320 * dt
+                ctx.beginPath()
+                ctx.arc(pt.x, pt.y, pt.size * (1 - t * 0.5), 0, Math.PI * 2)
+                ctx.fillStyle = pt.color
+                ctx.globalAlpha = 1 - t
+                ctx.fill()
+              }
+            }
+            ctx.globalAlpha = 1
           }
         }
-        ctx.globalAlpha = 1
       }
 
-      rafId = requestAnimationFrame(tick)
+      if (!document.hidden) {
+        rafId = requestAnimationFrame(tick)
+      }
     }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      } else if (!rafId) {
+        lastTime = performance.now()
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
 
     rafId = requestAnimationFrame(tick)
 
@@ -707,7 +739,9 @@ export default function CyberRunner() {
       cancelAnimationFrame(rafId)
       clearTimeout(initTimer)
       clearTimeout(scrollEndTimer)
-      clearInterval(scanInterval)
+      clearTimeout(mutationTimer)
+      mutationObserver?.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
     }
@@ -794,7 +828,9 @@ export default function CyberRunner() {
           className="w-full h-full will-change-transform"
           style={{ transformOrigin: 'center bottom' }}
         >
-          <svg viewBox="0 0 40 46" className="w-full h-full overflow-visible drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]">
+          <svg viewBox="0 0 40 46" className="w-full h-full overflow-visible">
+            {/* Lightweight Ground Contact Shadow */}
+            <ellipse cx="20" cy="43.5" rx="10" ry="2.2" fill="rgba(0, 0, 0, 0.48)" />
             {/* Power-Jump Thruster Flame */}
             <g ref={flameRef} style={{ opacity: 0, transformOrigin: '20px 38px' }}>
               <polygon points="15,37 20,49 25,37" fill="#ef4444" />

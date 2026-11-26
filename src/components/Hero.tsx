@@ -382,7 +382,7 @@ export default function Hero({ startIntro = true }: HeroProps) {
             <div
               ref={descCardRef}
               {...descHandlers}
-              className="relative px-5 py-4 rounded-2xl bg-black/75 backdrop-blur-xl border border-red-500/25 shadow-[0_12px_36px_rgba(0,0,0,0.8)] min-h-[72px] flex items-center overflow-hidden will-change-transform"
+              className="relative px-5 py-4 rounded-2xl bg-[#0a0304]/90 border border-red-500/25 shadow-[0_12px_36px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.06)] min-h-[72px] flex items-center overflow-hidden will-change-transform"
               style={{ transformStyle: 'preserve-3d' }}
             >
               <div

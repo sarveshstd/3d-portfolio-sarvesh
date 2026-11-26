@@ -37,15 +37,17 @@ function SceneContent({
   scrollRef,
   pulseRef,
   startIntro = true,
+  isMobile = false,
 }: {
   mouseRef: MutableRefObject<{ x: number; y: number }>
   scrollRef: MutableRefObject<number>
   pulseRef: MutableRefObject<PulseState>
   startIntro?: boolean
+  isMobile?: boolean
 }) {
   const { viewport } = useThree()
 
-  const texture = useTexture('/portrait.jpg')
+  const texture = useTexture('/portrait.webp')
   texture.colorSpace = THREE.SRGBColorSpace
 
   const glowTexture = useMemo(() => createGlowTexture(), [])
@@ -99,7 +101,7 @@ function SceneContent({
       </group>
 
       {/* Balanced Colored Polygon Shards + GPU-Accelerated Luminous Dust Atmosphere */}
-      <MicroFragments mouseRef={mouseRef} scrollRef={scrollRef} pulseRef={pulseRef} />
+      <MicroFragments mouseRef={mouseRef} scrollRef={scrollRef} pulseRef={pulseRef} isMobile={isMobile} />
     </>
   )
 }
@@ -109,6 +111,19 @@ export default function FragmentedScene({ mouseRef, startIntro = true }: Fragmen
   const scrollRef = useRef(0)
   const pulseRef = useRef<PulseState>({ time: 0, x: 0, y: 0, active: false })
   const [isVisible, setIsVisible] = useState(true)
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768
+      : false
+  )
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768)
+    }
+    window.addEventListener('resize', checkMobile, { passive: true })
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -156,13 +171,13 @@ export default function FragmentedScene({ mouseRef, startIntro = true }: Fragmen
         frameloop={isVisible ? 'always' : 'never'}
         camera={{ position: [0, 0, 6.6], fov: 50, near: 0.1, far: 50 }}
         gl={{
-          antialias: true,
+          antialias: !isMobile,
           alpha: false,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.15,
         }}
-        dpr={[1, 2]}
+        dpr={isMobile ? [1, 1.25] : [1, 1.5]}
       >
         <Suspense fallback={null}>
           <SceneContent
@@ -170,6 +185,7 @@ export default function FragmentedScene({ mouseRef, startIntro = true }: Fragmen
             scrollRef={scrollRef}
             pulseRef={pulseRef}
             startIntro={startIntro}
+            isMobile={isMobile}
           />
         </Suspense>
       </Canvas>

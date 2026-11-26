@@ -8,10 +8,13 @@ interface MicroFragmentsProps {
   mouseRef: MutableRefObject<{ x: number; y: number }>
   scrollRef: MutableRefObject<number>
   pulseRef: MutableRefObject<PulseState>
+  isMobile?: boolean
 }
 
-const INSTANCE_COUNT = 1050
-const DUST_COUNT = 2600
+const DESKTOP_INSTANCE_COUNT = 1050
+const MOBILE_INSTANCE_COUNT = 420
+const DESKTOP_DUST_COUNT = 2600
+const MOBILE_DUST_COUNT = 1100
 
 // ─── Balanced Portrait & Atmospheric Palette ──────────────────────────────────
 // Crimson red, deep burgundy, warm copper, muted orange, soft silver,
@@ -107,10 +110,22 @@ function createOctoGeom() {
   return g
 }
 
-export default function MicroFragments({ mouseRef, scrollRef, pulseRef }: MicroFragmentsProps) {
+export default function MicroFragments({
+  mouseRef,
+  scrollRef,
+  pulseRef,
+  isMobile = false,
+}: MicroFragmentsProps) {
+  const instanceCount = isMobile ? MOBILE_INSTANCE_COUNT : DESKTOP_INSTANCE_COUNT
+  const dustCount = isMobile ? MOBILE_DUST_COUNT : DESKTOP_DUST_COUNT
+
   const tetraRef = useRef<THREE.InstancedMesh>(null!)
   const octoRef = useRef<THREE.InstancedMesh>(null!)
   const dustPointsRef = useRef<THREE.Points>(null!)
+  const reducedMotionRef = useRef(
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+  const lastStaticSigRef = useRef('')
 
   const circleTexture = useMemo(() => createSoftCircleTexture(), [])
   const tetraGeom = useMemo(() => createTetraGeom(), [])
@@ -142,8 +157,8 @@ export default function MicroFragments({ mouseRef, scrollRef, pulseRef }: MicroF
     }[] = []
     const oData: typeof tData = []
 
-    const TETRA = Math.floor(INSTANCE_COUNT * 0.6)
-    const OCTO = INSTANCE_COUNT - TETRA
+    const TETRA = Math.floor(instanceCount * 0.6)
+    const OCTO = instanceCount - TETRA
 
     const makeShardDatum = () => {
       // Distribute across both sides of the hero with richer density near the right-side portrait
@@ -191,7 +206,7 @@ export default function MicroFragments({ mouseRef, scrollRef, pulseRef }: MicroF
     for (let i = 0; i < OCTO; i++) oData.push(makeShardDatum())
 
     return { tetraData: tData, octoData: oData }
-  }, [])
+  }, [instanceCount])
 
   const tetraColors = useMemo(() => {
     const rand = makeRand(9876)
@@ -222,11 +237,11 @@ export default function MicroFragments({ mouseRef, scrollRef, pulseRef }: MicroF
   // ── 2. Fine Luminous Dust Particles ─────────────────────────────────────────
   const [dustPositions, dustColors] = useMemo(() => {
     const rand = makeRand(7891)
-    const pos = new Float32Array(DUST_COUNT * 3)
-    const col = new Float32Array(DUST_COUNT * 3)
+    const pos = new Float32Array(dustCount * 3)
+    const col = new Float32Array(dustCount * 3)
     const regions: ColorRegion[] = ['crimson', 'burgundy', 'skin', 'highlight', 'uniform']
 
-    for (let i = 0; i < DUST_COUNT; i++) {
+    for (let i = 0; i < dustCount; i++) {
       const i3 = i * 3
       const x = (rand() - 0.48) * 12.8
       const y = (rand() - 0.5) * 7.8
@@ -244,9 +259,8 @@ export default function MicroFragments({ mouseRef, scrollRef, pulseRef }: MicroF
     }
 
     return [pos, col]
-  }, [])
+  }, [dustCount])
 
-  const initialDustPos = useMemo(() => new Float32Array(dustPositions), [dustPositions])
   const tempObj = useMemo(() => new THREE.Object3D(), [])
 
   const tetraColorApplied = useRef(false)
@@ -341,7 +355,15 @@ export default function MicroFragments({ mouseRef, scrollRef, pulseRef }: MicroF
       octoColorApplied.current = true
     }
 
-    if (tetraRef.current) {
+    // Avoid redundant instanceMatrix CPU loops & GPU uploads when objects are static
+    const isReduced = reducedMotionRef.current
+    const staticSig = `${exp.toFixed(3)}|${mousePos.x.toFixed(3)}|${mousePos.y.toFixed(3)}|${pulseStrength.toFixed(3)}`
+    const shouldUpdateMatrices = !isReduced || lastStaticSigRef.current !== staticSig
+    if (isReduced) {
+      lastStaticSigRef.current = staticSig
+    }
+
+    if (tetraRef.current && shouldUpdateMatrices) {
       tetraData.forEach((shard, i) => {
         const fx = Math.sin(t * shard.driftSpeed + shard.phase) * shard.floatRadius
         const fy = Math.cos(t * shard.driftSpeed * 0.88 + shard.phase) * shard.floatRadius
@@ -386,7 +408,7 @@ export default function MicroFragments({ mouseRef, scrollRef, pulseRef }: MicroF
       tetraRef.current.instanceMatrix.needsUpdate = true
     }
 
-    if (octoRef.current) {
+    if (octoRef.current && shouldUpdateMatrices) {
       octoData.forEach((shard, i) => {
         const fx = Math.cos(t * shard.driftSpeed + shard.phase + 1.2) * shard.floatRadius
         const fy = Math.sin(t * shard.driftSpeed * 0.92 + shard.phase) * shard.floatRadius

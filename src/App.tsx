@@ -2,11 +2,11 @@ import { useState, useCallback, useRef, useEffect, lazy, Suspense } from 'react'
 import LoadingScreen from './components/LoadingScreen'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
-import FragmentedScene from './components/FragmentedPortrait/FragmentedScene'
 import CustomCursor from './components/CustomCursor'
 import ScrollProgress3D from './components/ScrollProgress3D'
 import CyberRunner from './components/CyberRunner'
 
+const FragmentedScene = lazy(() => import('./components/FragmentedPortrait/FragmentedScene'))
 const About = lazy(() => import('./components/About'))
 const Skills = lazy(() => import('./components/Skills'))
 const Projects = lazy(() => import('./components/Projects'))
@@ -71,7 +71,9 @@ function App() {
         {/* Hero Section with 3D Fragmented Human Portrait & Coordinated 3D Typing Intro */}
         <section id="home" className="relative min-h-screen lg:h-screen w-full overflow-hidden">
           <div className="absolute inset-0">
-            <FragmentedScene mouseRef={mouseRef} startIntro={!isLoading} />
+            <Suspense fallback={<div className="absolute inset-0 bg-[#050505]" />}>
+              <FragmentedScene mouseRef={mouseRef} startIntro={!isLoading} />
+            </Suspense>
           </div>
           <div className="relative z-10 min-h-screen lg:h-full w-full">
             <Hero startIntro={!isLoading} />

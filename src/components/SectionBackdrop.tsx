@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, useScroll, useTransform, useSpring } from 'framer-motion'
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState, useEffect } from 'react'
 
 interface SectionBackdropProps {
   variant?: 'left' | 'right' | 'center'
@@ -32,6 +32,25 @@ export default function SectionBackdrop({
 }: SectionBackdropProps) {
   const prefersReduced = useReducedMotion()
   const containerRef = useRef<HTMLDivElement>(null)
+  const [isVisible, setIsVisible] = useState(false)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting)
+      },
+      { threshold: 0.01, rootMargin: '100px 0px' }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -53,6 +72,8 @@ export default function SectionBackdrop({
     [particleCount, variant]
   )
 
+  const shouldAnimate = !prefersReduced && isVisible
+
   return (
     <div ref={containerRef} className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
       {/* Subtle technical grid with 3D scroll-driven perspective depth */}
@@ -69,31 +90,32 @@ export default function SectionBackdrop({
         />
       </div>
 
-      {/* Slow-moving crimson atmospheric radial light with 3D scroll parallax */}
+      {/* Soft crimson atmospheric radial light (pure radial-gradient, zero expensive blur filter) */}
       <motion.div
         animate={
-          prefersReduced
-            ? undefined
-            : {
+          shouldAnimate
+            ? {
                 scale: [1, 1.08, 1],
                 opacity: [0.65, 0.95, 0.65],
               }
+            : undefined
         }
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute rounded-full blur-[130px] will-change-transform"
+        className="absolute rounded-full will-change-transform"
         style={{
           y: prefersReduced ? 0 : orbY,
-          width: 'min(620px, 90vw)',
-          height: 'min(620px, 90vw)',
-          top: variant === 'left' ? '20%' : variant === 'right' ? '15%' : '50%',
-          left: variant === 'left' ? '-12%' : variant === 'right' ? 'auto' : '50%',
-          right: variant === 'right' ? '-12%' : 'auto',
+          width: 'min(780px, 108vw)',
+          height: 'min(780px, 108vw)',
+          top: variant === 'left' ? '15%' : variant === 'right' ? '10%' : '50%',
+          left: variant === 'left' ? '-16%' : variant === 'right' ? 'auto' : '50%',
+          right: variant === 'right' ? '-16%' : 'auto',
           transform: variant === 'center' ? 'translate(-50%, -50%)' : undefined,
-          background: 'radial-gradient(circle, rgba(220, 38, 38, 0.11) 0%, rgba(127, 29, 29, 0.04) 55%, transparent 75%)',
+          background:
+            'radial-gradient(circle, rgba(220, 38, 38, 0.13) 0%, rgba(153, 27, 27, 0.065) 34%, rgba(127, 29, 29, 0.02) 56%, transparent 74%)',
         }}
       />
 
-      {/* Fine ambient micro-particles */}
+      {/* Fine ambient micro-particles (paused when off-screen) */}
       {!prefersReduced &&
         particles.map((p) => (
           <motion.span
@@ -107,11 +129,15 @@ export default function SectionBackdrop({
               opacity: p.opacity,
               boxShadow: '0 0 8px rgba(239, 68, 68, 0.7)',
             }}
-            animate={{
-              x: [0, p.driftX, 0],
-              y: [0, p.driftY, 0],
-              opacity: [p.opacity * 0.4, p.opacity, p.opacity * 0.4],
-            }}
+            animate={
+              shouldAnimate
+                ? {
+                    x: [0, p.driftX, 0],
+                    y: [0, p.driftY, 0],
+                    opacity: [p.opacity * 0.4, p.opacity, p.opacity * 0.4],
+                  }
+                : undefined
+            }
             transition={{
               duration: p.duration,
               delay: p.delay,
